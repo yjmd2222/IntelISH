@@ -92,8 +92,9 @@ final class RotationController: NSObject {
         queue.async { self.sleeping = false; self.lastTimestamp = 0; self.lastAttempt = ProcessInfo.processInfo.systemUptime; self.policy.reset() }
     }
     private func start() {
-        // Only the tested Ventura route. Do not invoke an unsupported private API.
-        if ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 13 {
+        // Only the tested routes: Ventura 13 and Tahoe 26 (MonitorPanel MPDisplay setOrientation:, FBReannounce 0.3.0).
+        let major = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+        if major == 13 || major == 26 {
             framework = dlopen("/System/Library/PrivateFrameworks/MonitorPanel.framework/MonitorPanel", RTLD_NOW)
             if framework != nil { displayClass = NSClassFromString("MPDisplay") }
         }
@@ -119,7 +120,10 @@ final class RotationController: NSObject {
         while case let fb = IOIteratorNext(iterator), fb != 0 {
             let ready = property(fb, "FBReannounce-Resolve") as? String == "connection-change symbol resolved"
                 && property(fb, "FBReannounce-Probe") as? String == "attach"
-                && (!requireGuard || property(fb, "FBReannounce-WindowServerGuard") as? String == "registered")
+                && (!requireGuard || {
+                    let g = property(fb, "FBReannounce-WindowServerGuard") as? String ?? ""
+                    return g == "registered" || g.hasPrefix("not needed on Tahoe")
+                }())
             IOObjectRelease(fb)
             if ready { return true }
         }

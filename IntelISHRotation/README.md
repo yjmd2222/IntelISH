@@ -11,7 +11,7 @@ The orientation policy, MonitorPanel rotation and mirror-to-extended transition 
 - The patched Lilu runtime from `yjmd2222/Lilu`, branch `x2g2-userpatch`, revision `57bfe9ce4c47e10d1c5874a72d1c6d7a7a76bcd9`, version 1.7.3. Stock Lilu does not provide the tested shared-cache patches.
 - Existing IntelISH prerequisites, including VirtualSMC, remain required. Preserve working input/audio kexts.
 
-The private rotation route is enabled only on Ventura. Other macOS versions show an unavailable status. Sensor layout and mounting are specific to the tested HP. The tested display setup retains the existing display override; removing it has not been tested.
+The private rotation route is enabled on Ventura 13 and Tahoe 26 (0.1.3, 2026-11-29; Tahoe needs FBReannounce 0.3.0). Other macOS versions show an unavailable status. Sensor layout and mounting are specific to the tested HP. The tested display setup retains the existing display override; removing it has not been tested.
 
 ## Build and use
 
